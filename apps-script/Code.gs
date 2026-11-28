@@ -49,7 +49,6 @@ function installer() {
     ? `Installation terminée.\n\nMOT DE PASSE CHEF DE CENTRE : ${password}\n\nNotez-le, puis changez-le dans l'application (Espace chef de centre > Réglages).\nAgents fictifs créés (code PIN 1234).`
     : 'Installation déjà effectuée : onglets vérifiés.';
   Logger.log(msg);
-  try { SpreadsheetApp.getUi().alert(msg); } catch (e) { /* exécution depuis l'éditeur */ }
   return msg;
 }
 
@@ -59,7 +58,6 @@ function reinitialiserMotDePasse() {
   const pw = 'Chef-' + randHex(4);
   setMeta('admin_password', hashPassword(pw));
   Logger.log('Nouveau mot de passe chef de centre : ' + pw);
-  try { SpreadsheetApp.getUi().alert('Nouveau mot de passe chef de centre : ' + pw); } catch (e) { /* */ }
 }
 
 /* ------------------------------------------------------------------ */
