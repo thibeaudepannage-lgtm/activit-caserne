@@ -1,5 +1,5 @@
 /* Service worker : met l'application en cache pour qu'elle s'ouvre SANS RÉSEAU. */
-const VERSION = 'v2.0.0';
+const VERSION = 'v2.0.1';
 const CACHE = `caserne-${VERSION}`;
 const SHELL = [
   './', './index.html', './config.js', './manifest.webmanifest', './css/app.css',

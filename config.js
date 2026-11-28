@@ -4,5 +4,5 @@
  * (elle ressemble à https://script.google.com/macros/s/XXXXXXXX/exec).
  */
 window.APP_CONFIG = {
-  API_URL: 'COLLEZ_ICI_L_URL_DE_VOTRE_SCRIPT_GOOGLE',
+  API_URL: 'https://script.google.com/macros/s/AKfycbzcnwvgzkCdc_tqGbGKDfpn29Okkbc0PuY23HteSVK_JqbkTThut1Vws0AhShx3zdIiMQ/exec',
 };
