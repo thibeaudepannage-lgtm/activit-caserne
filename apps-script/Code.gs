@@ -19,6 +19,50 @@
  */
 
 /* ------------------------------------------------------------------ */
+/* Installation                                                        */
+/* ------------------------------------------------------------------ */
+function installer() {
+  const book = ss();
+  Object.keys(SHEETS).forEach(name => {
+    let sh = book.getSheetByName(name);
+    if (!sh) sh = book.insertSheet(name);
+    sh.getRange(1, 1, 1, SHEETS[name].length).setValues([SHEETS[name]]).setFontWeight('bold').setBackground('#C8102E').setFontColor('#ffffff');
+    sh.setFrozenRows(1);
+    sh.getRange(1, 1, sh.getMaxRows(), SHEETS[name].length).setNumberFormat('@');
+  });
+  const def = book.getSheetByName('Feuille 1') || book.getSheetByName('Sheet1') || book.getSheetByName('Feuille1');
+  if (def && book.getSheets().length > 1) book.deleteSheet(def);
+  T = {}; seqCache = null;
+  let password = null;
+  if (!getMeta('centre_key')) setMeta('centre_key', randHex(12));
+  if (!getMeta('centre_name')) setMeta('centre_name', 'Centre de secours');
+  if (!getMeta('admin_password')) { password = 'Chef-' + randHex(4); setMeta('admin_password', hashPassword(password)); }
+  const now = nowIso();
+  if (!tb('Categories').rows.length) {
+    BASE_CATEGORIES.forEach(([id, name], i) => tb('Categories').insert({ id, name, norm: normalizeName(name), kind: 'principale', parent_id: null, sort_order: (i + 1) * 10, active: 1, merged_into: null, created_by: 'system', created_at: now, updated_at: now, seq: nextSeq() }));
+  }
+  if (!tb('Agents').rows.length) {
+    DEMO_AGENTS.forEach(([last, first, grade, p]) => tb('Agents').insert(Object.assign({ id: uuid(), first_name: first, last_name: last, grade, matricule: '', active: 1, anonymized: 0, created_at: now, updated_at: now, seq: nextSeq() }, p)));
+  }
+  flushSeq();
+  const msg = password
+    ? `Installation terminée.\n\nMOT DE PASSE CHEF DE CENTRE : ${password}\n\nNotez-le, puis changez-le dans l'application (Espace chef de centre > Réglages).\nAgents fictifs créés (code PIN 1234).`
+    : 'Installation déjà effectuée : onglets vérifiés.';
+  Logger.log(msg);
+  try { SpreadsheetApp.getUi().alert(msg); } catch (e) { /* exécution depuis l'éditeur */ }
+  return msg;
+}
+
+/** En cas d'oubli : exécutez cette fonction depuis l'éditeur pour obtenir un nouveau mot de passe. */
+function reinitialiserMotDePasse() {
+  T = {};
+  const pw = 'Chef-' + randHex(4);
+  setMeta('admin_password', hashPassword(pw));
+  Logger.log('Nouveau mot de passe chef de centre : ' + pw);
+  try { SpreadsheetApp.getUi().alert('Nouveau mot de passe chef de centre : ' + pw); } catch (e) { /* */ }
+}
+
+/* ------------------------------------------------------------------ */
 /* Structure des onglets                                               */
 /* ------------------------------------------------------------------ */
 const SHEETS = {
@@ -158,50 +202,6 @@ function fail1(key) { const c = cache(); c.put('rl_' + key, String(Number(c.get(
 function clearFails(key) { cache().remove('rl_' + key); }
 
 function httpError(status, message) { const e = new Error(message); e.status = status; return e; }
-
-/* ------------------------------------------------------------------ */
-/* Installation                                                        */
-/* ------------------------------------------------------------------ */
-function installer() {
-  const book = ss();
-  Object.keys(SHEETS).forEach(name => {
-    let sh = book.getSheetByName(name);
-    if (!sh) sh = book.insertSheet(name);
-    sh.getRange(1, 1, 1, SHEETS[name].length).setValues([SHEETS[name]]).setFontWeight('bold').setBackground('#C8102E').setFontColor('#ffffff');
-    sh.setFrozenRows(1);
-    sh.getRange(1, 1, sh.getMaxRows(), SHEETS[name].length).setNumberFormat('@');
-  });
-  const def = book.getSheetByName('Feuille 1') || book.getSheetByName('Sheet1') || book.getSheetByName('Feuille1');
-  if (def && book.getSheets().length > 1) book.deleteSheet(def);
-  T = {}; seqCache = null;
-  let password = null;
-  if (!getMeta('centre_key')) setMeta('centre_key', randHex(12));
-  if (!getMeta('centre_name')) setMeta('centre_name', 'Centre de secours');
-  if (!getMeta('admin_password')) { password = 'Chef-' + randHex(4); setMeta('admin_password', hashPassword(password)); }
-  const now = nowIso();
-  if (!tb('Categories').rows.length) {
-    BASE_CATEGORIES.forEach(([id, name], i) => tb('Categories').insert({ id, name, norm: normalizeName(name), kind: 'principale', parent_id: null, sort_order: (i + 1) * 10, active: 1, merged_into: null, created_by: 'system', created_at: now, updated_at: now, seq: nextSeq() }));
-  }
-  if (!tb('Agents').rows.length) {
-    DEMO_AGENTS.forEach(([last, first, grade, p]) => tb('Agents').insert(Object.assign({ id: uuid(), first_name: first, last_name: last, grade, matricule: '', active: 1, anonymized: 0, created_at: now, updated_at: now, seq: nextSeq() }, p)));
-  }
-  flushSeq();
-  const msg = password
-    ? `Installation terminée.\n\nMOT DE PASSE CHEF DE CENTRE : ${password}\n\nNotez-le, puis changez-le dans l'application (Espace chef de centre > Réglages).\nAgents fictifs créés (code PIN 1234).`
-    : 'Installation déjà effectuée : onglets vérifiés.';
-  Logger.log(msg);
-  try { SpreadsheetApp.getUi().alert(msg); } catch (e) { /* exécution depuis l'éditeur */ }
-  return msg;
-}
-
-/** En cas d'oubli : exécutez cette fonction depuis l'éditeur pour obtenir un nouveau mot de passe. */
-function reinitialiserMotDePasse() {
-  T = {};
-  const pw = 'Chef-' + randHex(4);
-  setMeta('admin_password', hashPassword(pw));
-  Logger.log('Nouveau mot de passe chef de centre : ' + pw);
-  try { SpreadsheetApp.getUi().alert('Nouveau mot de passe chef de centre : ' + pw); } catch (e) { /* */ }
-}
 
 /* ------------------------------------------------------------------ */
 /* Point d'entrée HTTP                                                 */
