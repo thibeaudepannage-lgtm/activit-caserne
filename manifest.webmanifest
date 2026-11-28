@@ -1,0 +1,17 @@
+{
+  "name": "Activités – Centre de secours",
+  "short_name": "Activités CS",
+  "description": "Enregistrement des activités des agents du centre de secours",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#06090F",
+  "theme_color": "#C8102E",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
